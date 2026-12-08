@@ -458,7 +458,6 @@ function viewHome() {
   <div class="cards">${Object.keys(TOPICS).filter(k => TOPICS[k].grp === g).map(card).join('')}</div>`;
   homeEl.innerHTML = `
   <div id="climaBox">${climaHTML()}</div>
-  ${diccDiaHTML()}
   <section class="hero">
     <div class="hero__copy">
       <p class="hero__hi glass">${icon('heart')} ${greeting()}, Marian!</p>
@@ -473,6 +472,8 @@ function viewHome() {
     </div>
     <div class="hero__art"><div class="portal"></div><div class="ring"></div><div class="ring r2"></div><figure class="kitty" id="heroKitty">${kittyHTML()}</figure><p class="hero__bubble glass">¡Miau! Soy ${esc(G())}</p><p class="hero__hint">Gírala con tu dedo · tócala para que brinque</p></div>
   </section>
+
+  ${diccDiaHTML()}
 
   ${grupo('esc', 'Escritura', 'Hasta 10 puntos por respuesta')}
 
