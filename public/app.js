@@ -478,7 +478,7 @@ function viewHome() {
 
   <div class="sec-h"><h2>Lectura</h2><p>Lee, entiende y gana puntos</p></div>
   <div class="cards">
-    <button class="tcard t-rosa feat" data-act="lecturas"><span class="tcard__face" aria-hidden="true">📖</span><h3>Lecturas</h3><p>Lee un cuento y contesta 4 preguntas. Papá te lo lee si quieres.</p>
+    <button class="tcard t-rosa feat" data-act="lecturas"><span class="tcard__face" aria-hidden="true">📖</span><h3>Lecturas</h3><p>Lee un cuento, escúchalo si quieres y contesta 4 preguntas.</p>
       <span class="tcard__lv">${[1, 2, 3, 4].map(n => `<i class="${n <= lectNivelMax() ? 'on' : ''}"></i>`).join('')}&nbsp;${LNIV[lectNivelMax()]}</span></button>
     <button class="tcard t-cielo" data-act="signos"><span class="tcard__face" aria-hidden="true">¿¡.,</span><h3>Signos</h3><p>Aprende el punto, la coma, los acentos y los signos.</p></button>
     ${card('punt')}
@@ -1207,7 +1207,7 @@ function checkLectUnlock() {
 function viewLecturas() {
   show('lecturas');
   const max = lectNivelMax();
-  setNote(`Lee con calma. Si quieres, escucha a papá leerla. Después contesta 4 preguntas. Para abrir el siguiente nivel, saca 3 o 4 en dos lecturas.`, 'Lecturas');
+  setNote(`Lee con calma. Si quieres, escucha la lectura. Después contesta 4 preguntas. Para abrir el siguiente nivel, saca 3 o 4 en dos lecturas.`, 'Lecturas');
   main.innerHTML = `<div class="view">
     <div class="bar"><button class="back" data-act="home">${icon('back')} Inicio</button></div>
     <h2 class="ask">Lecturas</h2>
@@ -1227,11 +1227,11 @@ function viewLectura(id) {
   LR = { l, q: -1, tries: 0, ok: 0, first: 0, pts: 0, t0: Date.now(), res: [] };
   show('play');
   track('ronda', { tema: 'Lectura', nivel: l.nivel, total: 4 });
-  setNote('Lee despacio. Si una palabra es difícil, sepárala en sílabas. Puedes escuchar a papá.', LNIV[l.nivel]);
+  setNote('Lee despacio. Si una palabra es difícil, sepárala en sílabas. Puedes escuchar la lectura.', LNIV[l.nivel]);
   main.innerHTML = `<div class="view">
     <div class="bar"><button class="back" data-act="lecturas">${icon('back')} Lecturas</button></div>
     <h2 class="ask">${esc(l.titulo)}</h2>
-    <div class="stage"><button class="listen" data-act="lectAudio">${icon('vol')} Escuchar a papá</button></div>
+    <div class="stage"><button class="listen" data-act="lectAudio">${icon('vol')} Escuchar la lectura</button></div>
     <div class="ltexto">${l.texto.split(/(?<=[.!?»])\s+/).map(s => `<span>${esc(s)}</span>`).join(' ')}</div>
     <div class="actions"><button class="btn lila" data-act="lectGo">${icon('check')} Ya lo leí: preguntas</button></div>
   </div>`;
@@ -1320,7 +1320,7 @@ function lectAbierta() {
   if (first) { S.points += 5; S.earned += 5; }
   save(); renderTools(); sfx('coins');
   track('lectura', { titulo: LR.l.titulo, pregunta: LR.l.abierta, abierta: t, ganados: first ? 5 : 0 });
-  setFeedback(first ? `${icon('check')} ¡Gracias! +5 puntos. Papá y mamá la van a leer.` : `${icon('check')} ¡Guardada! Papá y mamá la van a leer.`, 'ok');
+  setFeedback(first ? `${icon('check')} ¡Gracias! +5 puntos. Tus papás la van a leer.` : `${icon('check')} ¡Guardada! Tus papás la van a leer.`, 'ok');
   const b = main.querySelector('[data-act="lectAbierta"]'); if (b) b.disabled = true;
 }
 
@@ -1360,7 +1360,7 @@ function diccDiaHTML() {
         <h3>${esc(es.p)} <small>${esc(es.cat)}</small></h3>
         <p><b>Significa:</b> ${esc(es.def)}</p>
         <p class="dword-d__ej">«${esc(es.ej)}»</p>
-        <button class="small-btn" data-act="palEs">${icon('vol')} Escuchar a papá</button></article>` : ''}
+        <button class="small-btn" data-act="palEs">${icon('vol')} Escuchar</button></article>` : ''}
       ${en ? `<article class="dword-d en">
         <p class="dword-d__lang">Inglés</p>
         <h3>${esc(en[0])} <small>se dice «${esc(en[1])}»</small></h3>
@@ -1478,7 +1478,7 @@ async function guardarDia(e) {
   track('reflexion', { facil, reto, gracias });
   const ok = await pushCloud(true);
   closeModal(); sfx('fanfare'); confetti(); react('happy');
-  setNote(ok ? '¡Listo! Tu progreso quedó guardado en la nube. Papá y mamá ya pueden ver tu día.' : 'Tu progreso quedó guardado en este dispositivo. Cuando haya internet se sube a la nube.', '¡Guardado!');
+  setNote(ok ? '¡Listo! Tu progreso quedó guardado en la nube. Tus papás ya pueden ver tu día.' : 'Tu progreso quedó guardado en este dispositivo. Cuando haya internet se sube a la nube.', '¡Guardado!');
   if (document.body.dataset.view === 'home') toast(ok ? '¡Guardado! 💖' : 'Guardado en este dispositivo');
 }
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
