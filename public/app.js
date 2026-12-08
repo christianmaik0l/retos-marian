@@ -458,6 +458,7 @@ function viewHome() {
   <div class="cards">${Object.keys(TOPICS).filter(k => TOPICS[k].grp === g).map(card).join('')}</div>`;
   homeEl.innerHTML = `
   <div id="climaBox">${climaHTML()}</div>
+  ${diccDiaHTML()}
   <section class="hero">
     <div class="hero__copy">
       <p class="hero__hi glass">${icon('heart')} ${greeting()}, Marian!</p>
@@ -1341,23 +1342,58 @@ function climaHTML() {
 }
 function paintClima() { const b = $('#climaBox'); if (b) b.innerHTML = climaHTML(); }
 
+/* ---------- diccionario del día: una palabra en español y una en inglés (con voz) ---------- */
+const diaN = () => { const d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5)); };
+function palabrasDelDia() {
+  const es = MD.palabrasEs || [], clips = new Set(MD.enClips || []);
+  const en = (MD.palabrasEn || []).filter(w => clips.has(w[0]));
+  const n = diaN();
+  return { es: es.length ? es[n % es.length] : null, en: en.length ? en[(n * 7) % en.length] : null };
+}
+function diccDiaHTML() {
+  const { es, en } = palabrasDelDia(); if (!es && !en) return '';
+  return `<section class="dicdia glass" aria-label="Diccionario del día">
+    <h2 class="dicdia__h">${icon('book')} Palabras del día <small>${new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' })}</small></h2>
+    <div class="dicdia__grid">
+      ${es ? `<article class="dword-d">
+        <p class="dword-d__lang">Español</p>
+        <h3>${esc(es.p)} <small>${esc(es.cat)}</small></h3>
+        <p><b>Significa:</b> ${esc(es.def)}</p>
+        <p class="dword-d__ej">«${esc(es.ej)}»</p>
+        <button class="small-btn" data-act="palEs">${icon('vol')} Escuchar a papá</button></article>` : ''}
+      ${en ? `<article class="dword-d en">
+        <p class="dword-d__lang">Inglés</p>
+        <h3>${esc(en[0])} <small>se dice «${esc(en[1])}»</small></h3>
+        <p><b>Significa:</b> ${esc(en[2])}</p>
+        <p class="dword-d__ej">«${esc(en[3])}» <span>${esc(en[4])}</span></p>
+        <div class="dword-d__acts"><button class="small-btn" data-en="${esc(en[0])}">${icon('vol')} Palabra</button><button class="small-btn" data-en="${esc(en[3])}">${icon('vol')} Oración</button></div></article>` : ''}
+    </div></section>`;
+}
+let palAudio = null;
+function palEs() {
+  const { es } = palabrasDelDia(); if (!es) return;
+  try { palAudio?.pause(); } catch {}
+  palAudio = new Audio(`assets/palabras/${es.audio}`);
+  palAudio.play().catch(() => speak(`${es.p}. ${es.def} Por ejemplo: ${es.ej}`, { rate: .9, pitch: 1.1 }));
+}
+
 /* ---------- notas curiosas (2.5 puntos por contestar bien) ---------- */
 const NOTAS = [
-  { id: 'pulpo', cat: 'Animales', e: '🐙', t: 'El pulpo tiene tres corazones', x: 'El pulpo tiene tres corazones. Dos de ellos mandan la sangre a sus branquias, que son las partes con las que respira bajo el agua. El tercero manda la sangre a todo su cuerpo. Y algo más: ¡su sangre es azul! Eso pasa porque tiene cobre en lugar de hierro.',
+  { id: 'pulpo', img: { src: 'assets/notas/pulpo.webp', w: 500, h: 500, tipo: 'Foto', autor: 'Diego Delso', lic: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Pulpo_com\u00fan_(Octopus_vulgaris),_Parque_natural_de_la_Arr\u00e1bida,_Portugal,_2020-07-21,_DD_33.jpg' }, cat: 'Animales', e: '🐙', t: 'El pulpo tiene tres corazones', x: 'El pulpo tiene tres corazones. Dos de ellos mandan la sangre a sus branquias, que son las partes con las que respira bajo el agua. El tercero manda la sangre a todo su cuerpo. Y algo más: ¡su sangre es azul! Eso pasa porque tiene cobre en lugar de hierro.',
     q: '¿Cuántos corazones tiene el pulpo?', ops: ['Uno', 'Tres', 'Ocho'], a: 1 },
-  { id: 'gatos', cat: 'Animales', e: '🐱', t: 'Los gatos duermen muchísimo', x: 'Los gatos duermen entre 12 y 16 horas al día, ¡más de la mitad del día! Duermen tanto para guardar energía, porque son cazadores: necesitan fuerza para correr y saltar rápido. Muchas veces duermen a ratitos, por eso parece que siempre están tomando una siesta.',
+  { id: 'gatos', img: { src: 'assets/notas/gatos.webp', w: 500, h: 500, tipo: 'Foto', autor: 'Umberto Salvagnin', lic: 'CC BY 2.0', url: 'https://commons.wikimedia.org/wiki/File:Sleeping_cat_on_her_back.jpg' }, cat: 'Animales', e: '🐱', t: 'Los gatos duermen muchísimo', x: 'Los gatos duermen entre 12 y 16 horas al día, ¡más de la mitad del día! Duermen tanto para guardar energía, porque son cazadores: necesitan fuerza para correr y saltar rápido. Muchas veces duermen a ratitos, por eso parece que siempre están tomando una siesta.',
     q: '¿Para qué duermen tanto los gatos?', ops: ['Porque están aburridos', 'Para guardar energía', 'Porque no tienen hambre'], a: 1 },
-  { id: 'venus', cat: 'Espacio', e: '🪐', t: 'En Venus un día dura más que un año', x: 'Venus gira sobre sí mismo muy, muy despacio: tarda 243 días de la Tierra en dar una vuelta. Pero le da la vuelta completa al Sol en 225 días. Por eso, en Venus, ¡un día dura más que un año! Además es el planeta más caliente del sistema solar.',
+  { id: 'venus', img: { src: 'assets/notas/venus.webp', w: 500, h: 500, tipo: 'Foto', autor: 'NASA/JPL-Caltech', lic: 'Dominio público', url: 'https://commons.wikimedia.org/wiki/File:PIA23791-Venus-RealAndEnhancedContrastViews-20200608_(cropped).jpg' }, cat: 'Espacio', e: '🪐', t: 'En Venus un día dura más que un año', x: 'Venus gira sobre sí mismo muy, muy despacio: tarda 243 días de la Tierra en dar una vuelta. Pero le da la vuelta completa al Sol en 225 días. Por eso, en Venus, ¡un día dura más que un año! Además es el planeta más caliente del sistema solar.',
     q: '¿Qué dura más en Venus?', ops: ['Un día', 'Un año', 'Una hora'], a: 0 },
-  { id: 'luna', cat: 'Espacio', e: '🌙', t: 'La Luna no tiene luz propia', x: 'La Luna no hace su propia luz. Brilla porque le llega la luz del Sol y la refleja, como un espejo. Por eso la vemos de diferentes formas: llena, media o casi invisible. Depende de cuánta parte iluminada por el Sol podemos ver desde la Tierra.',
+  { id: 'luna', img: { src: 'assets/notas/luna.webp', w: 500, h: 475, tipo: 'Foto', autor: 'Gregory H. Revera', lic: 'CC BY-SA 3.0', url: 'https://commons.wikimedia.org/wiki/File:FullMoon2010.jpg' }, cat: 'Espacio', e: '🌙', t: 'La Luna no tiene luz propia', x: 'La Luna no hace su propia luz. Brilla porque le llega la luz del Sol y la refleja, como un espejo. Por eso la vemos de diferentes formas: llena, media o casi invisible. Depende de cuánta parte iluminada por el Sol podemos ver desde la Tierra.',
     q: '¿Por qué brilla la Luna?', ops: ['Tiene focos', 'Refleja la luz del Sol', 'Está muy caliente'], a: 1 },
-  { id: 'corazon', cat: 'Cuerpo humano', e: '❤️', t: 'El corazón: una bomba que no descansa', x: 'Tu corazón es un músculo del tamaño de tu puño. Su trabajo es bombear la sangre para que llegue a todo tu cuerpo. La sangre lleva oxígeno y alimento a cada parte. Late unas 100 mil veces al día, ¡incluso cuando duermes! Cuando corres, late más rápido porque tus músculos necesitan más oxígeno.',
+  { id: 'corazon', img: { src: 'assets/notas/corazon.webp', w: 500, h: 714, tipo: 'Ilustración', autor: 'Mikael Häggström', lic: 'Dominio público', url: 'https://commons.wikimedia.org/wiki/File:Surface_anatomy_of_the_heart.svg' }, cat: 'Cuerpo humano', e: '❤️', t: 'El corazón: una bomba que no descansa', x: 'Tu corazón es un músculo del tamaño de tu puño. Su trabajo es bombear la sangre para que llegue a todo tu cuerpo. La sangre lleva oxígeno y alimento a cada parte. Late unas 100 mil veces al día, ¡incluso cuando duermes! Cuando corres, late más rápido porque tus músculos necesitan más oxígeno.',
     q: '¿Cuál es el trabajo del corazón?', ops: ['Pensar', 'Bombear la sangre', 'Digerir la comida'], a: 1 },
-  { id: 'pulmones', cat: 'Cuerpo humano', e: '🫁', t: 'Los pulmones: globos que respiran', x: 'Cuando respiras, el aire entra por tu nariz y llega a tus pulmones. Ahí, el oxígeno del aire pasa a tu sangre. Y cuando sacas el aire, sale lo que tu cuerpo ya no necesita. Los pulmones tienen millones de bolsitas chiquititas llamadas alvéolos, que se inflan como globitos.',
+  { id: 'pulmones', img: { src: 'assets/notas/pulmones.webp', w: 500, h: 569, tipo: 'Ilustración', autor: 'Mariana Ruiz (LadyofHats)', lic: 'CC0', url: 'https://commons.wikimedia.org/wiki/File:Respiratory_system_complete_gl.svg' }, cat: 'Cuerpo humano', e: '🫁', t: 'Los pulmones: globos que respiran', x: 'Cuando respiras, el aire entra por tu nariz y llega a tus pulmones. Ahí, el oxígeno del aire pasa a tu sangre. Y cuando sacas el aire, sale lo que tu cuerpo ya no necesita. Los pulmones tienen millones de bolsitas chiquititas llamadas alvéolos, que se inflan como globitos.',
     q: '¿Qué pasa a tu sangre en los pulmones?', ops: ['El oxígeno', 'La comida', 'El agua'], a: 0 },
-  { id: 'estomago', cat: 'Cuerpo humano', e: '🍎', t: '¿Qué hace tu estómago con la comida?', x: 'Cuando comes, la comida baja por un tubo hasta tu estómago. El estómago es como una bolsa que se mueve y mezcla la comida con jugos muy fuertes. Así la deshace hasta dejarla como una papilla. Después pasa a los intestinos, que toman lo bueno para darle energía a tu cuerpo.',
+  { id: 'estomago', img: { src: 'assets/notas/estomago.webp', w: 500, h: 707, tipo: 'Ilustración', autor: 'Mariana Ruiz y Jmarchn', lic: 'Dominio público', url: 'https://commons.wikimedia.org/wiki/File:Digestive_system_diagram_en.svg' }, cat: 'Cuerpo humano', e: '🍎', t: '¿Qué hace tu estómago con la comida?', x: 'Cuando comes, la comida baja por un tubo hasta tu estómago. El estómago es como una bolsa que se mueve y mezcla la comida con jugos muy fuertes. Así la deshace hasta dejarla como una papilla. Después pasa a los intestinos, que toman lo bueno para darle energía a tu cuerpo.',
     q: '¿Qué hace el estómago con la comida?', ops: ['La deshace y la mezcla', 'La guarda para siempre', 'La convierte en aire'], a: 0 },
-  { id: 'cerebro', cat: 'Cuerpo humano', e: '🧠', t: 'El cerebro: el jefe de tu cuerpo', x: 'Tu cerebro está dentro de tu cabeza, protegido por el cráneo. Es el jefe: manda mensajes a todo tu cuerpo por unos cables llamados nervios. Así mueves las manos, ves, oyes y aprendes. Cada vez que practicas algo, como leer o sumar, tu cerebro se hace más fuerte en eso.',
+  { id: 'cerebro', img: { src: 'assets/notas/cerebro.webp', w: 500, h: 500, tipo: 'Ilustración', autor: 'Autor desconocido', lic: 'CC0', url: 'https://commons.wikimedia.org/wiki/File:Brain-diagram-pink-6289600.svg' }, cat: 'Cuerpo humano', e: '🧠', t: 'El cerebro: el jefe de tu cuerpo', x: 'Tu cerebro está dentro de tu cabeza, protegido por el cráneo. Es el jefe: manda mensajes a todo tu cuerpo por unos cables llamados nervios. Así mueves las manos, ves, oyes y aprendes. Cada vez que practicas algo, como leer o sumar, tu cerebro se hace más fuerte en eso.',
     q: '¿Cómo manda mensajes el cerebro a tu cuerpo?', ops: ['Por los nervios', 'Por la sangre', 'Por el cabello'], a: 0 },
 ];
 function notasSemana() {
@@ -1369,14 +1405,17 @@ function notasSemana() {
 function notasHTML() {
   return `<div class="sec-h"><h2>Notas curiosas</h2><p>Lee y contesta: 2.5 puntos cada una</p></div>
   <div class="notas">${notasSemana().map(n => { const d = S.notas[n.id]; return `<button class="nota glass ${d ? 'hecha' : ''}" data-nota="${n.id}">
-    <span class="nota__e" aria-hidden="true">${n.e}</span><span class="nota__cat">${n.cat}</span><b>${esc(n.t)}</b>
+    <img class="nota__img ${n.img.tipo === 'Foto' ? '' : 'ilus'}" src="${n.img.src}" alt="" width="${n.img.w}" height="${n.img.h}" loading="lazy" decoding="async">
+    <span class="nota__cat">${n.e} ${n.cat}</span><b>${esc(n.t)}</b>
     <span class="nota__st">${d ? `${icon('check')} ¡Ganaste 2.5!` : `${icon('book')} Leer`}</span></button>`; }).join('')}</div>`;
 }
 let notaT = null;
 function openNota(id) {
   const n = NOTAS.find(x => x.id === id); if (!n) return;
   const d = S.notas[id];
-  openModal(`<div class="notam"><span class="nota__e big" aria-hidden="true">${n.e}</span><p class="nota__cat">${n.cat}</p><h2>${esc(n.t)}</h2>
+  openModal(`<div class="notam"><figure class="notam__fig"><img src="${n.img.src}" alt="${esc(n.t)}" width="${n.img.w}" height="${n.img.h}">
+    <figcaption>${n.img.tipo}: ${esc(n.img.autor)} · ${esc(n.img.lic)} · <a href="${n.img.url}" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>
+    <p class="nota__cat">${n.e} ${n.cat}</p><h2>${esc(n.t)}</h2>
     <p class="notam__x">${esc(n.x)}</p>
     <button class="small-btn" data-act="notaLeer" data-id="${n.id}">${icon('vol')} Escuchar</button>
     <h3>${esc(n.q)}</h3>
@@ -1516,6 +1555,7 @@ document.addEventListener('click', e => {
     case 'lectAbierta': return lectAbierta();
     case 'signos': return viewSignos();
     case 'dicc': return viewDicc();
+    case 'palEs': return palEs();
     case 'guardar': return guardarOpen();
     case 'notaLeer': { const n = NOTAS.find(x => x.id === t.dataset.id); if (n) speak(n.t + '. ' + n.x, { rate: .92, pitch: 1.1 }); return; }
     case 'redeem': return redeem();
