@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel de papás · Retos de Marian</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#d9487a">
+<link rel="icon" href="assets/stella/icono.png">
+<link rel="stylesheet" href="styles.css">
+<style>
+body{background:var(--bg);color:var(--ink)}
+.top{background:#21102d}
+body::before{display:none}
+.ic.star{background:#fff1cc;color:#8a5a00}
+.pwrap{max-width:var(--wrap);margin:0 auto;padding:28px var(--gut) 64px}
+.pgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:20px;align-items:start}
+.pcard{background:#fff;border:1px solid var(--grid);border-radius:20px;padding:22px 24px}
+.pcard h2{font-size:26px;margin-bottom:14px}
+.live{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px;margin-bottom:18px}
+.dot{width:14px;height:14px;border-radius:50%;background:#d8c6d2;flex:none}
+.dot.on{background:var(--menta);box-shadow:0 0 0 0 rgb(47 163 138/.5);animation:ping 1.6s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 12px rgb(47 163 138/0)}100%{box-shadow:0 0 0 0 rgb(47 163 138/0)}}
+.now{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.kpi b{display:block;font-family:var(--font-hand);font-weight:800;font-size:34px;line-height:1.05;font-variant-numeric:tabular-nums}
+.kpi span{font-size:15px;color:var(--ink-soft)}
+.tema{margin:0 0 18px;font-family:var(--font-hand);font-weight:700;font-size:24px}
+.feed{list-style:none;margin:0;padding:0;display:grid}
+.feed li{display:grid;grid-template-columns:76px 28px 1fr;gap:10px;align-items:start;padding:11px 0;border-top:1px solid var(--grid);font-size:16px;line-height:1.4}
+.feed li:first-child{border-top:0}
+.feed time{white-space:nowrap;color:var(--ink-soft);font-variant-numeric:tabular-nums;font-size:15px;padding-top:1px}
+.feed .ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center}
+.feed .ic svg{width:15px;height:15px;stroke-width:3}
+.ic.ok{background:#dff5ea;color:#0d6b3f}.ic.no{background:#ffe7eb;color:#c8243f}.ic.info{background:var(--lila-claro);color:var(--rosa)}.ic.gift{background:#fff4d6;color:#7a5400}
+.feed b{font-variant-numeric:tabular-nums}
+.muted{color:var(--ink-soft)}
+.bars{display:grid;gap:12px}
+.barrow{display:grid;grid-template-columns:150px 1fr 48px;gap:12px;align-items:center;font-size:16px}
+.barrow .t{height:14px;border-radius:7px;background:var(--rosa-claro);overflow:hidden}
+.barrow .t span{display:block;height:100%;border-radius:7px}
+.barrow em{font-style:normal;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.stack{display:grid;gap:20px}
+.empty{padding:18px 0;color:var(--ink-soft)}
+@media (max-width:900px){.pgrid{grid-template-columns:1fr}.now{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.barrow{grid-template-columns:110px 1fr 44px}.feed li{grid-template-columns:70px 26px 1fr}.feed time{font-size:14px}}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px;scrollbar-width:thin}
+.daychip{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--grid-strong);background:#fff;font-weight:700;font-size:16px;transition:background 150ms,border-color 150ms}
+.daychip:hover{border-color:var(--rosa)}
+.daychip.on{background:var(--rosa);border-color:var(--rosa);color:#fff}
+.daynums{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:18px;margin-bottom:22px}
+.feedh{font-family:var(--font-hand);font-weight:800;font-size:22px;margin:6px 0 4px;padding-top:16px;border-top:1px solid var(--grid)}
+.daytable{width:100%;border-collapse:collapse;font-size:16px}
+.daytable th{text-align:right;font-size:14px;color:var(--ink-soft);font-weight:700;padding:0 0 8px}
+.daytable th:first-child,.daytable td:first-child{text-align:left}
+.daytable td{text-align:right;padding:11px 0;border-top:1px solid var(--grid);font-variant-numeric:tabular-nums}
+.daytable tbody tr{cursor:pointer}
+.daytable tbody tr:hover td{background:#fff3f8}
+.daytable tbody tr.on td{font-weight:700;color:var(--rosa)}
+</style>
+</head>
+<body data-view="parent">
+<header class="top"><div class="top__in">
+  <a class="brand" href="/" style="text-decoration:none"><img src="assets/stella/icono.png" alt="" width="40" height="40"><span>Panel de Marian</span></a>
+  <div class="top__tools"><button class="small-btn" id="salir" hidden>Cerrar sesión</button></div>
+</div></header>
+
+<main class="pwrap" id="app">
+  <form class="pcard" id="login" style="max-width:440px;margin:6vh auto 0" autocomplete="off">
+    <h2>Escribe tu PIN</h2>
+    <p class="muted" style="margin-bottom:18px">Aquí ves en vivo lo que hace Marian en sus retos y su reporte de avance.</p>
+    <div class="field"><label for="pin">PIN de 4 números</label><input id="pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required></div>
+    <p class="err" id="err"></p>
+    <button class="btn" type="submit">Entrar</button>
+  </form>
+  <div id="dash" hidden></div>
+</main>
+
+<script src="data-extra.js"></script>
+<script src="reporte.js"></script>
+<script>
+{
+const I = {
+  check:'<path d="M20 6 9 17l-5-5"/>', x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  play:'<polygon points="6 3 20 12 6 21 6 3"/>', flag:'<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',
+  star:'<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>',
+  gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/>', eye:'<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+};
+const svg = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = s => document.querySelector(s);
+const hhmm = t => new Date(t).toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' });
+const hace = ms => ms < 60e3 ? 'hace unos segundos' : ms < 3600e3 ? `hace ${Math.round(ms / 60e3)} min` : ms < 86400e3 ? `hace ${Math.round(ms / 3600e3)} h` : `hace ${Math.round(ms / 86400e3)} días`;
+let pin = sessionStorage.getItem('papa-pin') || '', timer = null, last = null;
+
+async function load() {
+  const r = await fetch('/api/panel', { headers: { 'x-pin': pin }, cache: 'no-store' });
+  if (r.status === 401) throw new Error('pin');
+  if (!r.ok) throw new Error('red');
+  return r.json();
+}
+async function act(body) {
+  await fetch('/api/panel', { method: 'POST', headers: { 'x-pin': pin, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  tick();
+}
+async function tick() {
+  try { last = await load(); render(last); }
+  catch (e) {
+    if (e.message === 'pin') { logout('Ese PIN no es. Intenta de nuevo.'); return; }
+    const d = $('#dash'); if (!last) d.innerHTML = '<div class="pcard">No se pudo conectar. Reintentando…</div>';
+  }
+}
+function start() {
+  $('#login').hidden = true; $('#dash').hidden = false; $('#salir').hidden = false;
+  tick(); clearInterval(timer); timer = setInterval(tick, 4000);
+}
+function logout(msg = '') {
+  clearInterval(timer); pin = ''; sessionStorage.removeItem('papa-pin');
+  $('#login').hidden = false; $('#dash').hidden = true; $('#salir').hidden = true; $('#err').textContent = msg; $('#pin').value = ''; $('#pin').focus();
+}
+
+function line(e) {
+  const h = `Hoja ${esc(e.hoja)}`;
+  switch (e.t) {
+    case 'abrir': return ['info', 'play', 'Abrió la página'];
+    case 'ronda': return ['info', 'play', `Empezó una ronda de <b>${esc(e.tema)}</b>${e.nivel ? ` · nivel ${esc(e.nivel)}` : ''}`];
+    case 'respuesta': if (String(e.op).startsWith('Trazo:')) return e.ok
+      ? ['ok', 'check', `${h}: trazó <b>${esc(String(e.op).slice(7))}</b> → ${esc(e.dio)}${e.intento > 1 ? ` (intento ${esc(e.intento)})` : ''}`]
+      : ['no', 'x', `${h}: trazó <b>${esc(String(e.op).slice(7))}</b> → se salió de la letra, lo intenta otra vez`];
+      return e.ok
+      ? ['ok', 'check', `${h}: <b>${esc(e.op)}</b> → contestó <b>${esc(e.dio)}</b>${e.intento > 1 ? ` en el intento ${esc(e.intento)}, con pista` : ' a la primera'}`]
+      : ['no', 'x', `${h}: <b>${esc(e.op)}</b> → contestó <b>${esc(e.dio)}</b> (era ${esc(e.correcta)}) · se le mostró una pista`];
+    case 'solucion': return ['no', 'eye', `${h}: no le salió <b>${esc(e.op)}</b> en 3 intentos · se le mostró la solución (${esc(e.correcta)})`];
+    case 'fin': return [e.salio ? 'info' : 'ok', 'flag', `${e.salio ? 'Salió a medias de' : 'Terminó'} la ronda de <b>${esc(e.tema)}</b>: ${esc(e.aciertos)}/${esc(e.total || 8)} resueltos, ${esc(e.primera)} a la primera, +${esc(e.ganados)} puntos`];
+    case 'cuaderno': return ['gift', 'star', `Reto de cuaderno aprobado con <b>${esc(e.estrellas)}★</b> (+${esc(e.ganados)} puntos): ${esc(e.reto)}`];
+    case 'canje': return ['gift', 'gift', `Canjeó un vale de <b>${esc(e.robux)} Robux</b> (${esc(e.code)})`];
+    case 'lectura': return ['gift', 'star', `Escribió sobre <b>${esc(e.titulo)}</b> («${esc(e.pregunta)}»): <i>${esc(e.abierta)}</i>`];
+    case 'noticia': return e.ok ? ['ok', 'check', `Nota curiosa <b>${esc(e.titulo)}</b>: contestó bien${e.intento > 1 ? ` en el intento ${esc(e.intento)}` : ' a la primera'} (+2.5)`] : ['no', 'x', `Nota curiosa <b>${esc(e.titulo)}</b>: contestó «${esc(e.dio)}», lo vuelve a intentar`];
+    case 'reflexion': return ['gift', 'flag', `<b>Guardó su día.</b> Más fácil: ${esc(e.facil)} · Un reto: ${esc(e.reto)} · Agradecida por: ${esc(e.gracias)}`];
+    default: return ['info', 'play', esc(e.t)];
+  }
+}
+
+const dayKey = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function dayLabel(k, long) {
+  const [y, m, dd] = k.split('-').map(Number), d = new Date(y, m - 1, dd);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const diff = Math.round((today - d) / 864e5);
+  const name = d.toLocaleDateString('es-MX', long ? { weekday: 'long', day: 'numeric', month: 'long' } : { weekday: 'short', day: 'numeric', month: 'short' });
+  const out = diff === 0 ? (long ? `Hoy, ${name}` : 'Hoy') : diff === 1 ? (long ? `Ayer, ${name}` : 'Ayer') : name;
+  return out.charAt(0).toUpperCase() + out.slice(1);
+}
+function daySummary(list) {
+  const resp = list.filter(e => e.t === 'respuesta'), firsts = resp.filter(e => e.intento === 1);
+  let active = 0;
+  for (let i = 1; i < list.length; i++) { const g = list[i].at - list[i - 1].at; if (g < 5 * 60e3) active += g; }
+  return {
+    rondas: list.filter(e => e.t === 'fin').length,
+    resp: resp.length,
+    ok: resp.filter(e => e.ok).length,
+    pct: firsts.length ? Math.round(firsts.filter(e => e.ok).length / firsts.length * 100) : null,
+    min: Math.round(active / 60e3),
+    pts: list.filter(e => e.t === 'fin' || e.t === 'cuaderno').reduce((a, e) => a + (+e.ganados || 0), 0),
+    cuad: list.filter(e => e.t === 'cuaderno').length,
+    sol: list.filter(e => e.t === 'solucion').length,
+  };
+}
+let selDay = null;
+
+function render(d) {
+  const st = d.estado || {}, ev = d.eventos || [], vales = d.vales || [];
+  const online = st.visto && d.ahora - st.visto < 50e3 && st.vista !== 'fuera';
+  const playing = online && st.vista === 'play' && st.tema;
+  // agrupar por día
+  const days = {};
+  for (const e of ev) (days[dayKey(e.at)] ||= []).push(e);
+  const keys = Object.keys(days).sort().reverse();
+  const todayK = dayKey(d.ahora);
+  if (!selDay || (!days[selDay] && selDay !== todayK)) selDay = days[todayK] ? todayK : (keys[0] || todayK);
+  const list = days[selDay] || [];
+  const sum = daySummary(list);
+  // temas: acierto a la primera, últimos 7 días
+  const week = ev.filter(e => e.t === 'respuesta' && e.intento === 1 && e.at > d.ahora - 7 * 86400e3);
+  const byTema = {};
+  for (const e of week) { const t = (byTema[e.tema] ||= { n: 0, ok: 0 }); t.n++; if (e.ok) t.ok++; }
+  const colors = { 'Traza letras': 'var(--rosa)', 'Arma palabras': 'var(--lila)', '¿Qué letra falta?': 'var(--durazno)', 'Dictado': 'var(--menta)', 'Oraciones': 'var(--cielo)', 'Lectura': '#e7a92b', 'Puntuación': 'var(--lila)', 'Sumas y restas': 'var(--rosa)', 'Centenas, decenas y unidades': 'var(--durazno)', 'Juego de inglés': 'var(--menta)' };
+  const pend = vales.filter(v => !v.paid);
+  const keepScroll = document.querySelector('.days')?.scrollLeft || 0;
+
+  $('#dash').innerHTML = `<div class="pgrid">
+    <div class="stack">
+      <section class="pcard" aria-live="polite">
+        <div class="live"><span class="dot ${online ? 'on' : ''}"></span>${playing ? 'Marian está jugando ahorita' : online ? 'Marian tiene la página abierta' : st.visto ? `Última actividad ${hace(d.ahora - st.visto)} · ${dayLabel(dayKey(st.visto))}, ${hhmm(st.visto)}` : 'Todavía no hay actividad'}</div>
+        <p style="margin:-6px 0 12px"><a href="#reporte" style="color:var(--lila-ink);font-weight:700">Ver reporte de avance y áreas de oportunidad ↓</a></p>
+        ${playing ? `<p class="tema">${esc(st.tema)}${st.nivel ? ` · nivel ${esc(st.nivel)}` : ''}</p>` : ''}
+        <div class="now">
+          <div class="kpi"><b>${playing ? `${esc(st.hoja || 1)}/${esc(st.total || 8)}` : '—'}</b><span>hoja de la ronda</span></div>
+          <div class="kpi"><b>${playing ? esc(st.aciertos || 0) : '—'}</b><span>aciertos en la ronda</span></div>
+          <div class="kpi"><b>${playing && st.rondaDesde ? Math.max(1, Math.round((d.ahora - st.rondaDesde) / 60e3)) + ' min' : '—'}</b><span>en esta ronda</span></div>
+          <div class="kpi"><b>${(st.puntos ?? 0).toLocaleString('es-MX')}</b><span>puntos</span></div>
+        </div>
+      </section>
+
+      <section class="pcard">
+        <div class="days" role="tablist" aria-label="Elegir día">${(keys.includes(todayK) ? keys : [todayK, ...keys]).map(k => `<button role="tab" class="daychip ${k === selDay ? 'on' : ''}" aria-selected="${k === selDay}" data-day="${k}">${dayLabel(k)}</button>`).join('')}</div>
+        <h2 class="dayh">${dayLabel(selDay, true)}</h2>
+        <div class="now daynums">
+          <div class="kpi"><b>${sum.rondas}</b><span>rondas terminadas</span></div>
+          <div class="kpi"><b>${sum.resp}</b><span>respuestas</span></div>
+          <div class="kpi"><b>${sum.pct === null ? '—' : sum.pct + '%'}</b><span>a la primera</span></div>
+          <div class="kpi"><b>${sum.min ? sum.min + ' min' : '—'}</b><span>jugando</span></div>
+          <div class="kpi"><b>${sum.pts ? '+' + sum.pts : '—'}</b><span>puntos ganados</span></div>
+          <div class="kpi"><b>${sum.cuad}</b><span>retos de cuaderno</span></div>
+        </div>
+        <h3 class="feedh">Lo que hizo</h3>
+        ${list.length ? `<ul class="feed">${list.slice().reverse().map(e => { const [c, i, t] = line(e); return `<li><time>${hhmm(e.at)}</time><span class="ic ${c}">${svg(i)}</span><span>${t}</span></li>`; }).join('')}</ul>` : '<p class="empty">No practicó este día.</p>'}
+      </section>
+    </div>
+    <div class="stack">
+      <section class="pcard">
+        <h2>Por día</h2>
+        ${keys.length ? `<table class="daytable"><thead><tr><th>Día</th><th>Rondas</th><th>Respuestas</th><th>A la 1ª</th></tr></thead><tbody>${keys.map(k => { const s2 = daySummary(days[k]); return `<tr class="${k === selDay ? 'on' : ''}" data-day="${k}" tabindex="0"><td>${dayLabel(k)}</td><td>${s2.rondas}</td><td>${s2.resp}</td><td>${s2.pct === null ? '—' : s2.pct + '%'}</td></tr>`; }).join('')}</tbody></table>
+          <p class="muted" style="margin-top:12px;font-size:15px">Toca un día para ver todo lo que hizo.</p>` : '<p class="empty">Sin datos todavía.</p>'}
+      </section>
+      <section class="pcard">
+        <h2>Retos, últimos 7 días</h2>
+        ${Object.keys(byTema).length ? `<div class="bars">${Object.entries(byTema).sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n).map(([t, v]) => { const p = Math.round(v.ok / v.n * 100); return `<div class="barrow"><span>${esc(t)}</span><span class="t"><span style="width:${p}%;background:${colors[t] || 'var(--ink)'}"></span></span><em>${p}%</em></div>`; }).join('')}</div>
+          <p class="muted" style="margin-top:14px;font-size:15px">Porcentaje de retos resueltos a la primera. El de arriba es donde más le cuesta.</p>` : '<p class="empty">Sin datos todavía.</p>'}
+      </section>
+      <section class="pcard">
+        <h2>Vales de Robux</h2>
+        ${vales.length ? `<ul class="vales" style="margin-top:0">${vales.slice().reverse().map(v => `<li class="vale"><span class="code">${esc(v.code)}</span>
+          ${v.paid ? '<span class="tag paid">Pagado</span>' : `<button class="small-btn" data-pay="${esc(v.code)}">Marcar como pagado</button>`}
+          <span class="when">${esc(v.robux)} Robux · ${dayLabel(dayKey(v.at))}, ${hhmm(v.at)}${v.paid && v.paidAt ? ` · pagado ${dayLabel(dayKey(v.paidAt))}` : ''}</span></li>`).join('')}</ul>` : '<p class="empty">Sin vales canjeados.</p>'}
+        ${pend.length ? `<p class="muted" style="margin-top:12px;font-size:15px">Al marcarlo aquí, también aparece como pagado en la página de Marian.</p>` : ''}
+      </section>
+    </div>
+  </div>
+  <section class="pcard" id="reporte" style="margin-top:20px">
+    <h2>Reporte de avance y áreas de oportunidad</h2>
+    ${d.progreso ? `<p class="muted" style="font-size:15px;margin-bottom:16px">Actualizado ${hace(d.ahora - (d.progreso.savedAt || d.ahora))}. Se calcula con todo lo que Marian ha practicado (se sube a la nube solo y cada vez que toca GUARDAR).</p>${window.MarianReporte.html(d.progreso)}`
+      : '<p class="empty">Todavía no hay progreso en la nube. Aparece en cuanto Marian abra su página nueva y haga un reto o toque GUARDAR.</p>'}
+  </section>`;
+  const dz = document.querySelector('.days'); if (dz) dz.scrollLeft = keepScroll;
+}
+document.addEventListener('click', e => { const t = e.target.closest('[data-day]'); if (t && last) { selDay = t.dataset.day; render(last); } });
+document.addEventListener('keydown', e => { const t = e.target.closest('tr[data-day]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); selDay = t.dataset.day; render(last); } });
+
+$('#login').addEventListener('submit', async e => {
+  e.preventDefault();
+  pin = $('#pin').value;
+  try { last = await load(); sessionStorage.setItem('papa-pin', pin); start(); render(last); }
+  catch (er) { if (er.message === 'pin') logout('Ese PIN no es. Intenta de nuevo.'); else $('#err').textContent = 'No se pudo conectar. Revisa tu internet.'; }
+});
+$('#salir').addEventListener('click', () => logout());
+document.addEventListener('click', e => { const b = e.target.closest('[data-pay]'); if (b) { b.disabled = true; act({ accion: 'pagar', code: b.dataset.pay }); } });
+if (pin) start(); else $('#pin').focus();
+}
+</script>
+</body>
+</html>

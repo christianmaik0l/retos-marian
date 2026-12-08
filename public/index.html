@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Los retos de Marian</title>
+<meta name="description" content="Retos de Marian con su gatita Stella Panque: escritura, lectura, puntuación, matemáticas e inglés. Gana puntos para cambiarlos por Robux.">
+<meta name="theme-color" content="#140a1c">
+<meta property="og:title" content="Los retos de Marian">
+<meta property="og:description" content="Lee, escribe, suma y aprende inglés con Stella Panque.">
+<link rel="icon" href="assets/stella/icono.png" type="image/png">
+<meta property="og:image" content="assets/stella/portada.jpg">
+<link rel="preload" href="assets/fonts/shantell.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/andika-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<link rel="modulepreload" href="stella3d.js">
+<link rel="preload" href="assets/stella/stella.glb" as="fetch" crossorigin>
+</head>
+<body data-view="home">
+<div class="sky" aria-hidden="true"><i class="orb a"></i><i class="orb b"></i><i class="orb c"></i></div>
+<a class="skip" href="#app">Saltar al contenido</a>
+
+<header class="top">
+  <div class="top__in">
+    <button class="brand" data-act="home" aria-label="Inicio: Los retos de Marian">
+      <img src="assets/stella/icono.png" alt="" width="40" height="40"><span>Retos de Marian</span>
+    </button>
+    <div class="top__tools" id="tools"></div>
+  </div>
+</header>
+
+<div id="app">
+  <div id="home" class="home"></div>
+
+  <div class="desk" id="desk" hidden>
+    <div class="notebook glass">
+      <div class="sheet">
+        <div class="spiral" aria-hidden="true"></div>
+        <aside class="margin">
+          <figure class="kitty" id="kitty" aria-label="Stella Panque, la gatita de Marian"></figure>
+          <div class="note" id="note" aria-live="polite"></div>
+        </aside>
+        <main class="main" id="main"></main>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="burst" id="burst" aria-hidden="true"></div>
+<script src="data-extra.js"></script>
+<script src="reporte.js"></script>
+<script src="app.js"></script>
+<script type="module" src="stella3d.js"></script>
+</body>
+</html>
