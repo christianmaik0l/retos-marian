@@ -75,7 +75,7 @@ input,textarea,select{font:inherit;color:inherit}
 .back:hover{background:var(--rosa-claro);color:var(--rosa-ink)}
 
 /* ---------- home ---------- */
-.home{max-width:var(--wrap);margin:0 auto;padding:0 var(--gut) 190px}
+.home{max-width:var(--wrap);margin:0 auto;padding:0 var(--gut) 120px}
 .hero{position:relative;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(12px,2vw,28px);align-items:center;min-height:min(calc(100dvh - 66px),900px);padding:clamp(16px,3vw,40px) 0 clamp(28px,4vw,48px)}
 .hero__hi{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-hand);font-weight:700;font-size:20px;color:#ffc7e1;margin-bottom:12px;padding:6px 14px;border-radius:999px}
 .title3d{font-size:clamp(52px,6.6vw,96px);line-height:.95;white-space:nowrap;color:#fff;letter-spacing:-.02em;perspective:600px}
@@ -142,7 +142,7 @@ input,textarea,select{font:inherit;color:inherit}
 .rules .i{color:#ff9fcc}
 
 /* ---------- notebook ---------- */
-.desk{max-width:var(--wrap);margin:0 auto;padding:clamp(12px,3vw,30px) var(--gut) 190px}
+.desk{max-width:var(--wrap);margin:0 auto;padding:clamp(12px,3vw,30px) var(--gut) 110px}
 .notebook{border-radius:32px;padding:10px;overflow:hidden}
 .sheet{position:relative;display:grid;grid-template-columns:250px minmax(0,1fr);min-height:min(76dvh,720px);gap:10px}
 .spiral{display:none}
@@ -510,3 +510,12 @@ input,textarea,select{font:inherit;color:inherit}
 .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:60;background:#fff;color:var(--ink);font-weight:700;padding:12px 22px;border-radius:999px;box-shadow:var(--shadow);animation:in 300ms var(--spring) both}
 .tcard.feat .tcard__face{font-size:44px}
 @media (max-width:520px){.guardar{min-height:60px;padding:0 22px;font-size:22px}}
+
+/* acceso a la zona de papás */
+.papasbtn{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:999px;background:rgb(255 255 255/.14);border:1px solid rgb(255 255 255/.3);color:#fff;font-weight:700;font-size:15px}
+.papasbtn .i{width:18px;height:18px}
+.papasbtn:hover{background:rgb(255 255 255/.24)}
+.papas-link{display:flex;align-items:center;gap:14px;width:100%;margin-top:40px;padding:18px 22px;border-radius:22px;color:#fff;text-align:left}
+.papas-link .i{width:28px;height:28px;flex:none}
+.papas-link b{display:block;font-family:var(--font-hand);font-size:22px}
+.papas-link small{display:block;color:var(--on-dark-soft);font-size:15px}

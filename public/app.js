@@ -437,7 +437,7 @@ function renderTools() {
   $('#tools').innerHTML = `<span class="chip" aria-label="${S.points} puntos">${icon('star')}<span>${fmt(S.points)}</span> pts</span>
     <button class="iconbtn" data-act="robux" aria-label="Mis Robux">${icon('gift')}</button>
     <button class="iconbtn" data-act="sound" aria-label="${S.settings.sound ? 'Quitar sonido' : 'Poner sonido'}" aria-pressed="${S.settings.sound}">${icon(S.settings.sound ? 'vol' : 'mute')}</button>
-    <button class="iconbtn" data-act="parent" aria-label="Zona de papás">${icon('lock')}</button>`;
+    <button class="papasbtn" data-act="parent" aria-label="Zona de papás">${icon('lock')}<span>Papás</span></button>`;
 }
 function greeting() { const h = new Date().getHours(); return h < 12 ? '¡Buenos días' : h < 19 ? '¡Buenas tardes' : '¡Buenas noches'; }
 function todayTask() { const t = cuadernoTasks(); return t[(S.cuaderno.idx % t.length + t.length) % t.length]; }
@@ -502,7 +502,9 @@ function viewHome() {
     <li>${icon('star')} A la primera: 10 puntos</li><li>${icon('again')} Al segundo intento: 6 puntos</li><li>${icon('heart')} Ronda perfecta: +20 puntos</li><li>${icon('gift')} ${fmt(ratePts)} puntos = ${rateRobux} Robux</li>
   </ul>
 
-  <div id="notasBox" style="margin-top:44px">${notasHTML()}</div>`;
+  <div id="notasBox" style="margin-top:44px">${notasHTML()}</div>
+
+  <button class="papas-link glass" data-act="parent">${icon('lock')} <span><b>Zona de papás</b><small>Reporte de avance, áreas de oportunidad y configuración (con PIN)</small></span></button>`;
   homeEl.querySelectorAll('.tcard,.cuad').forEach(c => c.classList.add('glass'));
   if (!clima) loadClima();
   wordOfMoment();
@@ -950,7 +952,6 @@ function viewParent() {
         <div class="field"><label for="fLect">Lecturas abiertas hasta el nivel</label><select id="fLect">${[1, 2, 3, 4].map(n => `<option value="${n}" ${lectNivelMax() === n ? 'selected' : ''}>${n}: ${LNIV[n]}</option>`).join('')}</select><small>Se abren solas cuando saca 3 o 4 aciertos en dos lecturas del nivel. Aquí pueden abrirlas o cerrarlas.</small></div>
       <div class="field"><label for="fPal">Palabras de la maestra</label><textarea id="fPal" placeholder="Una por renglón: mamá, escuela, lápiz…">${esc(s.palabras)}</textarea><small>Aparecen en el dictado, en «¿Qué letra falta?», en el trazo (nivel 3) y en el reto de cuaderno.</small></div>
       <label class="toggle"><input type="checkbox" id="fSnd" ${s.sound ? 'checked' : ''}> Sonidos</label>
-      <label class="toggle"><input type="checkbox" id="fPar" ${s.parade !== false ? 'checked' : ''}> Gatitos que brincan abajo de la pantalla</label>
       <label class="toggle"><input type="checkbox" id="fVoz" ${s.voice ? 'checked' : ''}> Voz de la gatita (felicitaciones)</label>
       <label class="toggle"><input type="checkbox" id="fTts" ${s.tts ? 'checked' : ''}> Usar la voz del navegador si no hay grabación</label>
       <div class="field"><label for="fPin">PIN de papás</label><input id="fPin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" value="${esc(s.pin)}"><small>Este PIN es solo de este dispositivo. El del panel en vivo se cambia en Netlify (variable PAPA_PIN).</small></div>
@@ -965,7 +966,7 @@ function saveSettings(e) {
   const s = S.settings, num = (id, d) => { const v = parseInt($(id).value, 10); return Number.isFinite(v) && v > 0 ? v : d; };
   s.gatita = $('#fG').value.trim() || 'Stella Panque';
   s.ratePts = num('#fPts', 100); s.rateRobux = num('#fRbx', 80); s.cuadernoPts = Math.max(0, parseInt($('#fCua').value, 10) || 0);
-  s.palabras = $('#fPal').value; s.sound = $('#fSnd').checked; s.parade = $('#fPar').checked; window.Stella3D?.parade?.(s.parade); s.voice = $('#fVoz').checked; s.tts = $('#fTts').checked;
+  s.palabras = $('#fPal').value; s.sound = $('#fSnd').checked; s.voice = $('#fVoz').checked; s.tts = $('#fTts').checked;
   if (/^\d{4}$/.test($('#fPin').value)) s.pin = $('#fPin').value;
   document.querySelectorAll('[data-lv]').forEach(sel => S.levels[sel.dataset.lv] = +sel.value);
   if ($('#fLect')) S.levels.lectura = +$('#fLect').value;
@@ -1554,7 +1555,7 @@ let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() 
 
 /* ---------------- arranque ---------------- */
 $('#kitty').innerHTML = kittyHTML();
-const start3d = () => window.Stella3D?.ready?.then(() => { window.Stella3D.parade(S.settings.parade !== false); mount3d(); }).catch(() => {});
+const start3d = () => window.Stella3D?.ready?.then(() => { mount3d(); }).catch(() => {});
 if (window.Stella3D) start3d(); else window.addEventListener('stella3d', start3d, { once: true });
 viewHome();
 guardarBtn();
